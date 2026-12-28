@@ -562,7 +562,7 @@ subroutine dlf_lbfgs_destroy
   call deallocate(lbfgs%step)
   call deallocate(lbfgs%dgrad)
   if(lbfgs%tprecon) then
-    deallocate(lbfgs%precon)
+    call deallocate(lbfgs%precon)
   end if
   lbfgs%tinit=.false.
 !print*,"Destroying ",trim(lbfgs%tag)
