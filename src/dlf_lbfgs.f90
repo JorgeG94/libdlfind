@@ -152,13 +152,21 @@ SUBROUTINE dlf_lbfgs_step(x,g,step_)
     call dlf_fail("This instance of LBFGS not initialised!")
   end if
 
-  if(lbfgs%iter==0) then ! first iteration, steepest descent!
+  if(lbfgs%iter==0) then ! first iteration, no history
     lbfgs%point = 1
     oldpoint = 1
 
     lbfgs%iter=1
-    ! if the fist step should be smaller, include a factor here 
-    step_(:) = -g(:)*0.02D0/dsqrt(sum(g**2))
+    if(lbfgs%tprecon) then
+      ! a guess of the inverse Hessian is known: take the quasi-Newton step
+      do ivar=1,lbfgs%n
+        step_(ivar)=-sum(lbfgs%precon(:,ivar)*g(:))
+      end do
+    else
+      ! steepest descent
+      ! if the fist step should be smaller, include a factor here 
+      step_(:) = -g(:)*0.02D0/dsqrt(sum(g**2))
+    end if
     
     ! Store old gradient and coordinates
     lbfgs%store(:) = g(:)

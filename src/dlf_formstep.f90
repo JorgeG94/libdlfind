@@ -1936,7 +1936,7 @@ subroutine dlf_prfo_step(nvar,coords,gradient,hessian,step)
   real(RK) ,external    :: ddot
   logical               :: conv=.false.,err=.false.
   logical               :: skipmode(nvar)
-  logical :: dbg=.true.
+  logical, parameter    :: dbg=.false. ! print regardless of printl
   real(8)               :: lam_thresh
 ! **********************************************************************
   
@@ -2114,18 +2114,20 @@ subroutine dlf_prfo_step(nvar,coords,gradient,hessian,step)
       ! we are converged
 
       if(lam>lowev) then
-        print*,"Lambda > lowest non-TS eigenvalue, bad Hessian?"
+        if(printl>0) write(stdout,*) "Lambda > lowest non-TS eigenvalue, bad Hessian?"
         err=.true.
       end if
 
       if(lam>0.D0 .and. lowev>0.D0) then
-        print*,"Lambda and lowest non-TS eigenvalue >0. Bad Hessian?"
-        print*,"Lambda:",lam
+        if(printl>=2) then
+          write(stdout,*) "Lambda and lowest non-TS eigenvalue >0. Bad Hessian?"
+          write(stdout,*) "Lambda:",lam
+        end if
         !err=.true.
       end if
 
-      if(dbg.and..not.err) then
-        print*,"Lambda converged in",iter,"iterations"
+      if((dbg.or.printl>=2).and..not.err) then
+        write(stdout,*) "Lambda converged in",iter,"iterations"
       end if
       
       conv=.true.
@@ -2181,7 +2183,7 @@ subroutine dlf_prfo_step(nvar,coords,gradient,hessian,step)
         lam_thresh=1.D-5
       end if
       if( abs(lam-eigval(ivar)) < lam_thresh ) then 
-        print*,"WARNING: lam-eigval(ivar) small for non-TS mode",ivar,"!"
+        if(printl>=2) write(stdout,*) "WARNING: lam-eigval(ivar) small for non-TS mode",ivar,"!"
         ug(ivar)= -1.D0 / eigval(ivar) ! take a newton-raphson step for this one
       else
         ug(ivar)=ug(ivar) / (eigval(ivar) - lam)
