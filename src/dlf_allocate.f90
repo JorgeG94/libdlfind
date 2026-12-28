@@ -460,7 +460,8 @@ contains
 !! SYNOPSIS
   subroutine allocate_report
 !! SOURCE
-    if(storage/=0) then
+    use dlf_global, only: printl
+    if(storage/=0.and.printl>0) then
       write(stdout,1000) "Current memory usage",dble(storage)/1024.D0,&
           "kB"
       write(stdout,"(a,i8)") "Currently allocated real values    ",current(1)
@@ -468,7 +469,7 @@ contains
       write(stdout,"(a,i8)") "Currently allocated logical values ",current(3)
       write(stdout,"(a,i8)") "Currently allocated complex values ",current(4)
     end if
-    write(stdout,1000) "Maximum memory usage",dble(maxstorage)/1024.D0,&
+    if(printl>0) write(stdout,1000) "Maximum memory usage",dble(maxstorage)/1024.D0,&
         "kB"
     call flush(stdout)
     call dlf_mpi_memory(storage,maxstorage)

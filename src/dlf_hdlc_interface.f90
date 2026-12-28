@@ -833,7 +833,7 @@ subroutine dlf_hdlc_hessian_xtoi(nat,nivar,xcoords,xhessian,ihessian)
     ! This will be a block-diagonal Hessian with a block for each residue only.
     !    that's not what it is supposed to be in the end...
     ! position of the residue in icoords (residue%ip) should be considered!
-    idum=(3*length-hdlc%nmin)**2
+    idum=(3*length)**2
     idum = matrix_set(hxyz,idum,xhessian(3*(istart-1)+1:3*(istart-1)+3*length,&
         3*(istart-1)+1:3*(istart-1)+3*length))
     !CALL dummyarg_clear
